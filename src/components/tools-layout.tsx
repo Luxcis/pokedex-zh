@@ -1,11 +1,12 @@
 'use client'
 
 import type { NationalPokemon } from '@/services/pokemon'
-import { IdentificationCardIcon, ShieldCheckIcon, ShieldIcon } from '@phosphor-icons/react'
+import { DnaIcon, IdentificationCardIcon, ShieldCheckIcon, ShieldIcon } from '@phosphor-icons/react'
 import { useLocale } from 'next-intl'
 import * as React from 'react'
 import { translateText } from '@/lib/chinese'
 import { cn } from '@/lib/utils'
+import { FusionCalculator } from './tools/fusion-calculator'
 import { NatureChart } from './tools/nature-chart'
 import { TeamPlanner } from './tools/team-planner'
 import { TypeMatchupCalc } from './tools/type-matchup-calc'
@@ -14,7 +15,7 @@ interface ToolsLayoutProps {
   pokemonList: NationalPokemon[]
 }
 
-type TabType = 'matchup' | 'nature' | 'team'
+type TabType = 'matchup' | 'nature' | 'team' | 'fusion'
 
 export function ToolsLayout({ pokemonList }: ToolsLayoutProps) {
   const locale = useLocale()
@@ -39,6 +40,12 @@ export function ToolsLayout({ pokemonList }: ToolsLayoutProps) {
       icon: ShieldCheckIcon,
       description: '编辑 6 只宝可梦队伍，扫描全属性防守弱点与抗性覆盖盲点。',
     },
+    {
+      id: 'fusion' as TabType,
+      name: '无限融合计算器',
+      icon: DnaIcon,
+      description: '选择头部与身体宝可梦，计算融合后的属性、种族值与防守克制关系。',
+    },
   ]
 
   return (
@@ -56,7 +63,7 @@ export function ToolsLayout({ pokemonList }: ToolsLayoutProps) {
         </div>
 
         {/* Tab Buttons bar */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id
             const Icon = tab.icon
@@ -105,6 +112,7 @@ export function ToolsLayout({ pokemonList }: ToolsLayoutProps) {
           {activeTab === 'matchup' && <TypeMatchupCalc />}
           {activeTab === 'nature' && <NatureChart />}
           {activeTab === 'team' && <TeamPlanner pokemonList={pokemonList} />}
+          {activeTab === 'fusion' && <FusionCalculator pokemonList={pokemonList} />}
         </div>
 
       </div>
