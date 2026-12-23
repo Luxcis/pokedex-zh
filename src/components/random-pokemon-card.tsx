@@ -11,6 +11,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { translateText } from '@/lib/chinese'
 import { ASSET_URL } from '@/lib/constants'
 import { cn, getLocalizedPath } from '@/lib/utils'
+import { getPokemonDetailByEntry } from '@/services/pokemon'
 
 interface RandomPokemonCardProps {
   pokemonList: NationalPokemon[]
@@ -43,12 +44,8 @@ export function RandomPokemonCard({
       const randomIndex = Math.floor(Math.random() * pokemonList.length)
       const nextPoke = pokemonList[randomIndex]
 
-      const fileName = `${nextPoke.id}-${nextPoke.name}.json`
-      const url = `${ASSET_URL}/pokemon/${encodeURIComponent(fileName)}`
-
-      const response = await fetch(url)
-      if (response.ok) {
-        const detail = await response.json() as PokemonDetail
+      const detail = await getPokemonDetailByEntry(nextPoke)
+      if (detail) {
         setRandomPoke(nextPoke)
         setRandomPokeDetail(detail)
       }

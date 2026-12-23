@@ -1,4 +1,4 @@
-import { ASSET_URL } from '@/lib/constants'
+import { ASSET_ORIGIN, ASSET_URL } from '@/lib/constants'
 
 export interface NationalPokemon {
   id: string
@@ -240,7 +240,9 @@ async function readJsonFile<T>(relativePath: string): Promise<T> {
     .split('/')
     .map(segment => encodeURIComponent(segment))
     .join('/')
-  const url = `${ASSET_URL}/${encodedPath}`
+  // 服务端构建时直连上游数据源；浏览器端在生产环境走同源代理，避免跨域
+  const assetBaseUrl = typeof window === 'undefined' ? ASSET_ORIGIN : ASSET_URL
+  const url = `${assetBaseUrl}/${encodedPath}`
 
   await acquireSlot()
   try {
@@ -345,6 +347,18 @@ export async function getRegionalPokedexMap(): Promise<RegionalPokedexMap> {
 }
 
 let englishNameToIdCache: Record<string, string> | null = null
+
+export async function getPokemonDetailByEntry(pokemon: NationalPokemon): Promise<PokemonDetail | null> {
+  try {
+    const baseName = pokemon.name.split('-')[0]
+    const fileName = `${pokemon.id}-${baseName}.json`
+    return await readJsonFile<PokemonDetail>(`pokemon/${fileName}`)
+  }
+  catch (error) {
+    console.error(`Error loading pokemon detail for ${pokemon.name}:`, error)
+    return null
+  }
+}
 
 export async function getPokemonDetail(index: string): Promise<PokemonDetail | null> {
   if (pokemonDetailCache.has(index)) {

@@ -1,4 +1,7 @@
-export const ASSET_URL = 'https://s.starllow.com/pokedex'
+export const ASSET_ORIGIN = 'https://s.starllow.com/pokedex'
+export const ASSET_PROXY_PATH = '/api/pokedex'
+// 浏览器端资源前缀：开发环境直连上游，生产环境通过同源反向代理转发，避免跨域
+export const ASSET_URL = process.env.NODE_ENV === 'development' ? ASSET_ORIGIN : ASSET_PROXY_PATH
 export const BASE_URL = 'https://pokedex.starllow.com'
 
 export const POKEDEX_LIST = [

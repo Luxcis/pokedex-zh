@@ -3,7 +3,7 @@ import { MagnifyingGlassIcon, WarningCircleIcon } from '@phosphor-icons/react/di
 import Link from 'next/link'
 import { PokemonDetailView } from '@/components/pokemon-detail'
 import { translateText } from '@/lib/chinese'
-import { ASSET_URL, BASE_URL } from '@/lib/constants'
+import { ASSET_ORIGIN, BASE_URL } from '@/lib/constants'
 import { getNationalPokedex, getPokemonDetail } from '@/services/pokemon'
 
 export const dynamic = 'force-static'
@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = detail.description || `查看宝可梦 ${localizedName} (#${detail.pokedex_id}) 的详细图鉴资料，包含属性、种族值、克制关系、进化链以及可学习招式。`
 
   const firstForm = detail.forms?.[0]
-  const ogImageUrl = firstForm?.image ? `${ASSET_URL}/images/official/${firstForm.image}` : ''
+  const ogImageUrl = firstForm?.image ? `${ASSET_ORIGIN}/images/official/${firstForm.image}` : ''
 
   return {
     title: `${localizedName} (#${detail.pokedex_id}) | 宝可梦图鉴 Pokedex`,

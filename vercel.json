@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/pokedex/:path*",
+      "destination": "https://s.starllow.com/pokedex/:path*"
+    }
+  ]
+}
