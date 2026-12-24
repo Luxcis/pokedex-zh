@@ -221,7 +221,7 @@ export function TeamPlanner({ pokemonList }: TeamPlannerProps) {
             </div>
 
             {/* List */}
-            <ScrollArea className="flex-1 max-h-[50vh] p-2">
+            <ScrollArea className="h-[50vh] p-2">
               <div className="space-y-1">
                 {filteredPokemons.map(pk => (
                   <div

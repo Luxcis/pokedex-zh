@@ -533,7 +533,7 @@ export function FusionCalculator({ pokemonList }: FusionCalculatorProps) {
             </div>
 
             {/* 列表 */}
-            <ScrollArea className="flex-1 max-h-[50vh] p-2">
+            <ScrollArea className="h-[50vh] p-2">
               <div className="space-y-1">
                 {filteredPokemons.map(pk => (
                   <div
