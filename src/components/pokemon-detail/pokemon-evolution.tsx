@@ -12,6 +12,98 @@ interface PokemonEvolutionProps {
   locale: string
 }
 
+function buildEvolutionImageCandidates(
+  image: string,
+  stageName: string,
+  formName: string | null | undefined,
+  forms: PokemonDetail['forms'],
+): string[] {
+  const candidates: string[] = []
+  const add = (dir: 'dream' | 'official', fileName?: string | null) => {
+    if (fileName)
+      candidates.push(`${ASSET_URL}/images/${dir}/${encodeURIComponent(fileName)}`)
+  }
+
+  add('dream', image)
+  add('official', image)
+
+  // 部分宝可梦（如岩狗狗）在数据源中的 *_Dream.png 图片缺失，
+  // 但 official 目录下存在「编号-中文名[-形态].png」命名的图片。
+  // 形态图优先级高于不带形态名的通用图，避免同编号不同形态串图。
+  const idMatch = /^(\d+)/.exec(image)
+  if (idMatch) {
+    const id = idMatch[1].padStart(4, '0')
+    if (formName) {
+      const strippedContent = formName.replace(/[（(][^）)]*[）)]/g, '').trim()
+      const withoutParens = formName.replace(/[（）()]/g, '').trim()
+      add('official', `${id}-${stageName}-${formName}.png`)
+      if (strippedContent)
+        add('official', `${id}-${stageName}-${strippedContent}.png`)
+      if (withoutParens && withoutParens !== strippedContent)
+        add('official', `${id}-${stageName}-${withoutParens}.png`)
+    }
+    add('official', `${id}-${stageName}.png`)
+  }
+
+  const normalizedFormName = formName ? formName.replace(/[（(][^）)]*[）)]/g, '').trim() : ''
+  const matchedForm = forms.find((form) => {
+    if (formName) {
+      return form.name === formName
+        || form.name === normalizedFormName
+        || (!!normalizedFormName && (form.name.includes(normalizedFormName) || normalizedFormName.includes(form.name)))
+    }
+    return form.name === stageName
+  })
+  if (matchedForm)
+    add('official', matchedForm.image)
+
+  return [...new Set(candidates)]
+}
+
+function EvolutionImage({
+  image,
+  name,
+  formName,
+  forms,
+  alt,
+  className,
+}: {
+  image: string
+  name: string
+  formName?: string | null
+  forms: PokemonDetail['forms']
+  alt: string
+  className?: string
+}) {
+  const candidates = React.useMemo(
+    () => buildEvolutionImageCandidates(image, name, formName, forms),
+    [image, name, formName, forms],
+  )
+  const [candidateIndex, setCandidateIndex] = React.useState(0)
+  const src = candidates[candidateIndex]
+
+  if (!src) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        className="flex items-center justify-center w-16 h-16 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xl font-bold text-zinc-400"
+      >
+        ?
+      </div>
+    )
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      onError={() => setCandidateIndex(index => index + 1)}
+    />
+  )
+}
+
 export function PokemonEvolution({
   detail,
   activeFormIndex,
@@ -58,18 +150,13 @@ export function PokemonEvolution({
                       )}
                     >
                       <div className="relative w-20 h-20 flex items-center justify-center rounded-xl p-1 border border-zinc-100/30 dark:border-zinc-800/30">
-                        <img
-                          src={`${ASSET_URL}/images/dream/${stage.image}`}
+                        <EvolutionImage
+                          image={stage.image}
+                          name={stage.name}
+                          formName={stage.form_name}
+                          forms={detail.forms}
                           alt={stage.name}
                           className="w-16 h-16 object-contain"
-                          onError={(e) => {
-                            if (e.currentTarget.src.includes('/dream/')) {
-                              e.currentTarget.src = `${ASSET_URL}/images/official/${stage.image}`
-                            }
-                            else {
-                              e.currentTarget.src = '/file.svg'
-                            }
-                          }}
                         />
                       </div>
                       <div className="text-center">
@@ -122,18 +209,13 @@ export function PokemonEvolution({
                   )}
                 >
                   <div className="relative w-20 h-20 flex items-center justify-center rounded-xl p-1 border border-zinc-100/30 dark:border-zinc-800/30">
-                    <img
-                      src={`${ASSET_URL}/images/dream/${mega.image}`}
+                    <EvolutionImage
+                      image={mega.image}
+                      name={mega.name}
+                      formName={mega.form_name}
+                      forms={detail.forms}
                       alt={mega.form_name}
                       className="w-16 h-16 object-contain"
-                      onError={(e) => {
-                        if (e.currentTarget.src.includes('/dream/')) {
-                          e.currentTarget.src = `${ASSET_URL}/images/official/${mega.image}`
-                        }
-                        else {
-                          e.currentTarget.src = '/file.svg'
-                        }
-                      }}
                     />
                   </div>
                   <div className="text-center">
@@ -184,18 +266,13 @@ export function PokemonEvolution({
                   )}
                 >
                   <div className="relative w-20 h-20 flex items-center justify-center rounded-xl p-1 border border-zinc-100/30 dark:border-zinc-800/30">
-                    <img
-                      src={`${ASSET_URL}/images/dream/${gmax.image}`}
+                    <EvolutionImage
+                      image={gmax.image}
+                      name={gmax.name}
+                      formName={gmax.form_name}
+                      forms={detail.forms}
                       alt={gmax.form_name}
                       className="w-16 h-16 object-contain"
-                      onError={(e) => {
-                        if (e.currentTarget.src.includes('/dream/')) {
-                          e.currentTarget.src = `${ASSET_URL}/images/official/${gmax.image}`
-                        }
-                        else {
-                          e.currentTarget.src = '/file.svg'
-                        }
-                      }}
                     />
                   </div>
                   <div className="text-center">
