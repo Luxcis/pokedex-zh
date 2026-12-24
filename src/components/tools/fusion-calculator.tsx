@@ -82,6 +82,73 @@ function fuseTypes(headTypes: string[], bodyTypes: string[]) {
   return [headType, bodyType]
 }
 
+interface SlotStatsProps {
+  side: ResolvedSide | null
+  isLoading: boolean
+  locale: string
+}
+
+/** 已选宝可梦的种族值面板 */
+function SlotStats({ side, isLoading, locale }: SlotStatsProps) {
+  if (!side) {
+    if (isLoading) {
+      return (
+        <div className="mt-3 rounded-2xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/60 dark:bg-zinc-900/30 p-3.5 flex items-center justify-center gap-2 text-[11px] font-semibold text-zinc-400 dark:text-zinc-500">
+          <SpinnerGapIcon className="w-3.5 h-3.5 animate-spin" />
+          {translateText('正在加载种族值...', locale)}
+        </div>
+      )
+    }
+
+    return (
+      <div className="mt-3 rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-800 p-3.5 text-center text-[11px] font-semibold text-zinc-400 dark:text-zinc-500">
+        {translateText('无法加载该宝可梦的种族值', locale)}
+      </div>
+    )
+  }
+
+  const total = STAT_KEYS.reduce((sum, key) => sum + side.stats[key], 0)
+
+  return (
+    <div className="mt-3 rounded-2xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/60 dark:bg-zinc-900/30 p-3.5 space-y-2.5">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
+          {translateText('种族值', locale)}
+        </span>
+        <span className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500">
+          {translateText('总和', locale)}
+          {' '}
+          <span className="font-mono font-black text-sm text-zinc-900 dark:text-zinc-100">
+            {total}
+          </span>
+        </span>
+      </div>
+      <div className="space-y-2">
+        {STAT_KEYS.map((key) => {
+          const value = side.stats[key]
+          const percent = Math.min(100, (value / 255) * 100)
+          return (
+            <div key={key} className="flex items-center gap-2.5 text-xs">
+              <span className="w-10 shrink-0 font-semibold text-zinc-550 dark:text-zinc-400">
+                {getStatName(key, locale)}
+              </span>
+              <span className="w-7 shrink-0 font-mono font-bold text-right text-zinc-900 dark:text-zinc-100">
+                {value}
+              </span>
+              <div className="flex-1 h-2 rounded-full bg-zinc-200/60 dark:bg-zinc-800/80 overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-500 ease-out"
+                  style={{ width: `${percent}%`, backgroundColor: STATS_COLORS[key] }}
+                />
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 interface FusionCalculatorProps {
   pokemonList: NationalPokemon[]
 }
@@ -174,7 +241,7 @@ export function FusionCalculator({ pokemonList }: FusionCalculatorProps) {
     setBody(head)
   }
 
-  const renderSlot = (slot: FusionSlot, pokemon: NationalPokemon | null) => {
+  const renderSlot = (slot: FusionSlot, pokemon: NationalPokemon | null, side: ResolvedSide | null, isLoading: boolean) => {
     if (!pokemon) {
       return (
         <button
@@ -191,32 +258,35 @@ export function FusionCalculator({ pokemonList }: FusionCalculatorProps) {
     }
 
     return (
-      <div className="rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 p-3.5 flex items-center gap-3.5">
-        <div className="w-12 h-12 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200/40 dark:border-zinc-800/40 flex items-center justify-center shrink-0 shadow-inner">
-          <PokemonSprite icon={pokemon.icon} size={40} />
-        </div>
-        <div className="flex-1 min-w-0">
-          <span className="font-mono text-[9px] font-bold text-zinc-400">
-            No.
-            {pokemon.id}
-          </span>
-          <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-50 truncate">
-            {translateText(pokemon.name, locale)}
-          </h4>
-          <div className="flex flex-wrap gap-1 mt-1.5">
-            {pokemon.types.map(type => (
-              <TypeBadge key={type} type={type} className="px-2.5 py-0.5 rounded-md text-[10px]" />
-            ))}
+      <>
+        <div className="rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 p-3.5 flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200/40 dark:border-zinc-800/40 flex items-center justify-center shrink-0 shadow-inner">
+            <PokemonSprite icon={pokemon.icon} size={40} />
           </div>
+          <div className="flex-1 min-w-0">
+            <span className="font-mono text-[9px] font-bold text-zinc-400">
+              No.
+              {pokemon.id}
+            </span>
+            <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-50 truncate">
+              {translateText(pokemon.name, locale)}
+            </h4>
+            <div className="flex flex-wrap gap-1 mt-1.5">
+              {pokemon.types.map(type => (
+                <TypeBadge key={type} type={type} className="px-2.5 py-0.5 rounded-md text-[10px]" />
+              ))}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPickerSlot(slot)}
+            className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs font-bold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-zinc-50 transition-colors shadow-sm shrink-0 cursor-pointer"
+          >
+            {translateText('更换', locale)}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setPickerSlot(slot)}
-          className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs font-bold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900 hover:text-zinc-900 dark:hover:text-zinc-50 transition-colors shadow-sm shrink-0 cursor-pointer"
-        >
-          {translateText('更换', locale)}
-        </button>
-      </div>
+        <SlotStats side={side} isLoading={isLoading} locale={locale} />
+      </>
     )
   }
 
@@ -235,7 +305,7 @@ export function FusionCalculator({ pokemonList }: FusionCalculatorProps) {
               {translateText('提供 HP、特攻、特防的主要种族值及第一属性。', locale)}
             </p>
           </div>
-          {renderSlot('head', head)}
+          {renderSlot('head', head, headSide, !!head && headDetailQuery.isLoading)}
         </div>
 
         <button
@@ -257,7 +327,7 @@ export function FusionCalculator({ pokemonList }: FusionCalculatorProps) {
               {translateText('提供攻击、防御、速度的主要种族值及最后一种属性。', locale)}
             </p>
           </div>
-          {renderSlot('body', body)}
+          {renderSlot('body', body, bodySide, !!body && bodyDetailQuery.isLoading)}
         </div>
       </div>
 
