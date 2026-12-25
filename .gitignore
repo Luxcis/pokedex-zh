@@ -42,7 +42,6 @@ next-env.d.ts
 
 /public/data
 
-pnpm-workspace.yaml
 .codegraph
 .openidea
 # >>> Comet managed project state >>>
