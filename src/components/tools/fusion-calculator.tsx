@@ -1,8 +1,9 @@
 'use client'
 
 import type { NationalPokemon, PokemonDetail } from '@/services/pokemon'
-import { ArrowsLeftRightIcon, DnaIcon, MagnifyingGlassIcon, PlusIcon, SpinnerGapIcon, XIcon } from '@phosphor-icons/react'
+import { ArrowsLeftRightIcon, DnaIcon, InfoIcon, MagnifyingGlassIcon, PlusIcon, SpinnerGapIcon, XIcon } from '@phosphor-icons/react'
 import { useLocale } from 'next-intl'
+import Link from 'next/link'
 import * as React from 'react'
 import { PokemonSprite } from '@/components/pokedex-list'
 import { Input as UiInput } from '@/components/ui/input'
@@ -12,7 +13,7 @@ import { translateText } from '@/lib/chinese'
 import { STATS_COLORS } from '@/lib/constants'
 import { getStatName } from '@/lib/pokemon-helpers'
 import { getDefensiveGroups } from '@/lib/type-chart'
-import { cn } from '@/lib/utils'
+import { cn, getLocalizedPath } from '@/lib/utils'
 import { TypeBadge } from '../type-badge'
 
 type FusionSlot = 'head' | 'body'
@@ -268,8 +269,15 @@ export function FusionCalculator({ pokemonList }: FusionCalculatorProps) {
               No.
               {pokemon.id}
             </span>
-            <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-50 truncate">
-              {translateText(pokemon.name, locale)}
+            <h4 className="min-w-0">
+              <Link
+                prefetch={false}
+                href={getLocalizedPath(`/pokemon/${encodeURIComponent(translateText(pokemon.name, locale))}`, locale)}
+                className="font-extrabold text-sm text-zinc-900 dark:text-zinc-50 hover:text-red-500 dark:hover:text-red-400 transition-colors inline-flex items-center gap-1.5 max-w-full"
+              >
+                <span className="truncate">{translateText(pokemon.name, locale)}</span>
+                <InfoIcon className="w-3.5 h-3.5 opacity-60 shrink-0" />
+              </Link>
             </h4>
             <div className="flex flex-wrap gap-1 mt-1.5">
               {pokemon.types.map(type => (
@@ -474,9 +482,22 @@ export function FusionCalculator({ pokemonList }: FusionCalculatorProps) {
                               className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/40 border border-zinc-100 dark:border-zinc-900/50 shadow-sm space-y-1"
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-bold text-sm text-zinc-900 dark:text-zinc-100">
-                                  {translateText(ability.name, locale)}
-                                </span>
+                                {ability.name === '未知'
+                                  ? (
+                                      <span className="font-bold text-sm text-zinc-900 dark:text-zinc-100">
+                                        {translateText(ability.name, locale)}
+                                      </span>
+                                    )
+                                  : (
+                                      <Link
+                                        prefetch={false}
+                                        href={getLocalizedPath(`/abilities/${encodeURIComponent(ability.name)}`, locale)}
+                                        className="font-bold text-sm text-zinc-900 dark:text-zinc-100 hover:text-red-500 dark:hover:text-red-400 transition-colors flex items-center gap-1.5 min-w-0"
+                                      >
+                                        <span className="truncate">{translateText(ability.name, locale)}</span>
+                                        <InfoIcon className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                                      </Link>
+                                    )}
                                 {ability.is_hidden && (
                                   <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
                                     {translateText('隐藏特性', locale)}
